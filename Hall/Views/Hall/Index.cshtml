@@ -1,0 +1,184 @@
+@model IEnumerable<Hall>
+@{
+    ViewData["Title"] = "Browse Halls";
+}
+
+<!-- Page Header -->
+<div class="page-header mb-5 animate-on-scroll">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold mb-2">
+                <i class="bi bi-building text-primary"></i> Discover Amazing Venues
+            </h1>
+            <p class="lead text-muted">Find the perfect hall for your special event</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="d-flex gap-2 justify-content-md-end">
+                <button class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#searchFilters">
+                    <i class="bi bi-funnel"></i> Filters
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Filters -->
+<div class="collapse show mb-4 animate-on-scroll" id="searchFilters">
+    <div class="card feature-card border-0">
+        <div class="card-body p-4">
+            <form method="get" asp-action="Index">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-search me-2"></i>Search by Name
+                        </label>
+                        <input type="text" name="searchName" class="form-control form-control-lg"
+                               value="@ViewBag.SearchName" placeholder="e.g., Grand Ballroom...">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-geo-alt me-2"></i>Location
+                        </label>
+                        <input type="text" name="searchLocation" class="form-control form-control-lg"
+                               value="@ViewBag.SearchLocation" placeholder="e.g., Muscat, Salalah...">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-grid me-2"></i>Show
+                        </label>
+                        <select name="pageSize" class="form-select form-select-lg" onchange="this.form.submit()">
+                            <option value="10" selected="@(ViewBag.PageSize == 10 ? "selected" : null)">10 halls</option>
+                            <option value="20" selected="@(ViewBag.PageSize == 20 ? "selected" : null)">20 halls</option>
+                            <option value="50" selected="@(ViewBag.PageSize == 50 ? "selected" : null)">50 halls</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" name="page" value="1" />
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Results -->
+@if (Model == null || !Model.Any())
+{
+    <div class="text-center py-5 animate-on-scroll">
+        <div class="mb-4">
+            <i class="bi bi-inbox" style="font-size: 5rem; color: #cbd5e1;"></i>
+        </div>
+        <h3 class="text-muted mb-3">No Halls Found</h3>
+        <p class="text-muted mb-4">Try adjusting your search criteria or browse all available halls</p>
+        <a asp-action="Index" class="btn btn-primary">
+            <i class="bi bi-arrow-clockwise"></i> Clear Filters
+        </a>
+    </div>
+}
+else
+{
+    <!-- Results Count -->
+    <div class="d-flex justify-content-between align-items-center mb-4 animate-on-scroll">
+        <p class="text-muted mb-0">
+            <strong>@Model.Count()</strong> halls found
+        </p>
+    </div>
+
+    <!-- Hall Cards Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        @foreach (var hall in Model)
+        {
+            <div class="col animate-on-scroll">
+                <div class="card feature-card h-100 border-0">
+                    <!-- Image -->
+                    <div class="position-relative overflow-hidden" style="height: 250px;">
+                        @if (hall.HallImages != null && hall.HallImages.Any())
+                        {
+                            <img src="@Url.Content("~/" + hall.HallImages.First().ImagePath)"
+                                 class="card-img-top w-100 h-100"
+                                 alt="@hall.Name"
+                                 style="object-fit: cover; transition: transform 0.3s ease;">
+                        }
+                        else
+                        {
+                            <div class="w-100 h-100 bg-gradient d-flex align-items-center justify-content-center"
+                                 style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="bi bi-building text-white" style="font-size: 4rem; opacity: 0.5;"></i>
+                            </div>
+                        }
+                        <!-- Price Badge -->
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-dark bg-opacity-75 px-3 py-2" style="font-size: 0.9rem; backdrop-filter: blur(10px);">
+                                <i class="bi bi-cash-coin"></i> OMR @hall.PricePerHour.ToString("F2")/hr
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title fw-bold mb-3">@hall.Name</h5>
+
+                        <!-- Location -->
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                            <small>@hall.Location</small>
+                        </p>
+
+                        <!-- Capacity -->
+                        <p class="text-muted mb-3">
+                            <i class="bi bi-people-fill text-primary"></i>
+                            <small>Capacity: <strong>@hall.Capacity</strong> people</small>
+                        </p>
+
+                        <!-- Description -->
+                        @if (!string.IsNullOrEmpty(hall.Description))
+                        {
+                            <p class="card-text text-muted small mb-3 flex-grow-1">
+                                @(hall.Description.Length > 120 ? hall.Description.Substring(0, 120) + "..." : hall.Description)
+                            </p>
+                        }
+
+                        <!-- Action Button -->
+                        <div class="mt-auto">
+                            <a asp-action="Details" asp-route-id="@hall.Id" class="btn btn-primary w-100">
+                                <i class="bi bi-eye me-2"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Pagination (Outside of if/else) -->
+@{
+    var route = new Microsoft.AspNetCore.Routing.RouteValueDictionary(new { searchName = ViewBag.SearchName, searchLocation = ViewBag.SearchLocation });
+    ViewBag.PagerController = "Hall";
+    ViewBag.PagerAction = "Index";
+    ViewBag.PagerRoute = route;
+}
+@await Html.PartialAsync("_Pager")
+
+@section Scripts {
+    <script>
+        // Hover effect for hall cards
+        document.addEventListener('DOMContentLoaded', function () {
+            const cards = document.querySelectorAll('.feature-card');
+            cards.forEach(card => {
+                const img = card.querySelector('img');
+                if (img) {
+                    card.addEventListener('mouseenter', function () {
+                        img.style.transform = 'scale(1.1)';
+                    });
+                    card.addEventListener('mouseleave', function () {
+                        img.style.transform = 'scale(1)';
+                    });
+                }
+            });
+        });
+    </script>
+}

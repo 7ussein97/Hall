@@ -1,0 +1,184 @@
+@model IEnumerable<Booking>
+@using HallBooking.Models
+@{
+    ViewData["Title"] = "Bookings";
+}
+
+<!-- Page Header -->
+<div class="page-header mb-5 animate-on-scroll">
+    <h1 class="display-5 fw-bold mb-2">
+        <i class="bi bi-list-check text-primary"></i> Manage Bookings
+    </h1>
+    <p class="lead text-muted">Review and manage booking requests for your halls</p>
+</div>
+
+<!-- Filters -->
+<div class="card feature-card border-0 mb-4 animate-on-scroll">
+    <div class="card-body p-4">
+        <form method="get" asp-action="Bookings" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-funnel me-2"></i>Status Filter
+                </label>
+                <select name="status" class="form-select form-select-lg" onchange="this.form.submit()">
+                    <option value="All" selected="@(string.Equals(ViewBag.Status as string, "All", StringComparison.OrdinalIgnoreCase) ? "selected" : null)">All Statuses</option>
+                    <option value="Pending" selected="@(string.Equals(ViewBag.Status as string, "Pending", StringComparison.OrdinalIgnoreCase) ? "selected" : null)">Pending</option>
+                    <option value="Confirmed" selected="@(string.Equals(ViewBag.Status as string, "Confirmed", StringComparison.OrdinalIgnoreCase) ? "selected" : null)">Confirmed</option>
+                    <option value="Cancelled" selected="@(string.Equals(ViewBag.Status as string, "Cancelled", StringComparison.OrdinalIgnoreCase) ? "selected" : null)">Cancelled</option>
+                    <option value="Completed" selected="@(string.Equals(ViewBag.Status as string, "Completed", StringComparison.OrdinalIgnoreCase) ? "selected" : null)">Completed</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-grid me-2"></i>Page Size
+                </label>
+                <select name="pageSize" class="form-select form-select-lg" onchange="this.form.submit()">
+                    <option value="10" selected="@(ViewBag.PageSize == 10 ? "selected" : null)">10 per page</option>
+                    <option value="20" selected="@(ViewBag.PageSize == 20 ? "selected" : null)">20 per page</option>
+                    <option value="50" selected="@(ViewBag.PageSize == 50 ? "selected" : null)">50 per page</option>
+                </select>
+            </div>
+            <input type="hidden" name="page" value="1" />
+        </form>
+    </div>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="card feature-card border-0 text-center py-5 animate-on-scroll">
+        <div class="card-body">
+            <div class="mb-4">
+                <i class="bi bi-inbox" style="font-size: 5rem; color: #cbd5e1;"></i>
+            </div>
+            <h3 class="text-muted mb-3">No Bookings Found</h3>
+            <p class="text-muted">No bookings match the selected filter criteria.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card feature-card border-0 animate-on-scroll">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white;">
+                        <tr>
+                            <th><i class="bi bi-hash me-2"></i>ID</th>
+                            <th><i class="bi bi-building me-2"></i>Hall</th>
+                            <th><i class="bi bi-person me-2"></i>Customer</th>
+                            <th><i class="bi bi-calendar-event me-2"></i>Start</th>
+                            <th><i class="bi bi-calendar-x me-2"></i>End</th>
+                            <th><i class="bi bi-info-circle me-2"></i>Status</th>
+                            <th><i class="bi bi-credit-card me-2"></i>Payment</th>
+                            <th><i class="bi bi-gear me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model)
+                        {
+                            <tr>
+                                <td><strong>#@b.Id</strong></td>
+                                <td>
+                                    <strong>@b.Hall?.Name</strong><br>
+                                    <small class="text-muted">@b.Hall?.Location</small>
+                                </td>
+                                <td>
+                                    <strong>@b.Customer?.Name</strong><br>
+                                    <small class="text-muted">@b.Customer?.Email</small>
+                                </td>
+                                <td>
+                                    <small>@b.StartDate.ToString("MMM dd, yyyy")</small><br>
+                                    <small class="text-muted">@b.StartDate.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    <small>@b.EndDate.ToString("MMM dd, yyyy")</small><br>
+                                    <small class="text-muted">@b.EndDate.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    @if (b.Status == BookingStatus.Pending)
+                                    {
+                                        <span class="badge bg-warning text-dark px-3 py-2">Pending</span>
+                                    }
+                                    else if (b.Status == BookingStatus.Confirmed)
+                                    {
+                                        <span class="badge bg-success px-3 py-2">Confirmed</span>
+                                    }
+                                    else if (b.Status == BookingStatus.Cancelled)
+                                    {
+                                        <span class="badge bg-secondary px-3 py-2">Cancelled</span>
+                                    }
+                                    else if (b.Status == BookingStatus.Completed)
+                                    {
+                                        <span class="badge bg-info px-3 py-2">Completed</span>
+                                    }
+                                </td>
+                                <td>
+                                    @{ var payments = (IEnumerable<Payment>)ViewBag.PaymentsForPage ?? Enumerable.Empty<Payment>(); }
+                                    @{ var bp = payments.FirstOrDefault(p => p.BookingId == b.Id); }
+                                    @if (bp == null)
+                                    {
+                                        <span class="badge bg-secondary">No Payment</span>
+                                    }
+                                    else if (bp.Method == PaymentMethod.Gateway && bp.Status == PaymentStatus.Paid)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-credit-card me-1"></i>Gateway Paid
+                                        </span>
+                                    }
+                                    else if (bp.Method == PaymentMethod.Cash && bp.Status == PaymentStatus.Pending)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-cash me-1"></i>Cash Pending
+                                        </span>
+                                    }
+                                    else if (bp.Method == PaymentMethod.Cash && bp.Status == PaymentStatus.Paid)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-cash-coin me-1"></i>Cash Paid
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (b.Status == BookingStatus.Pending)
+                                    {
+                                        <div class="btn-group-vertical btn-group-sm" role="group">
+                                            <form asp-action="Approve" asp-route-id="@b.Id" method="post" class="d-inline mb-1">
+                                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                                    <i class="bi bi-check2 me-1"></i> Approve
+                                                </button>
+                                            </form>
+                                            <form asp-action="Decline" asp-route-id="@b.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-danger btn-sm w-100">
+                                                    <i class="bi bi-x me-1"></i> Decline
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else if (b.Status == BookingStatus.Confirmed)
+                                    {
+                                        var payments2 = (IEnumerable<Payment>)ViewBag.PaymentsForPage ?? Enumerable.Empty<Payment>();
+                                        var cp = payments2.FirstOrDefault(p => p.BookingId == b.Id);
+                                        @if (cp != null && cp.Method == PaymentMethod.Cash && cp.Status == PaymentStatus.Pending)
+                                        {
+                                            <form asp-action="MarkCashPaid" asp-route-id="@cp.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-outline-success btn-sm">
+                                                    <i class="bi bi-cash-coin me-1"></i> Mark Cash Paid
+                                                </button>
+                                            </form>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    var route = new Microsoft.AspNetCore.Routing.RouteValueDictionary(new { status = ViewBag.Status });
+    ViewBag.PagerController = "Consumer";
+    ViewBag.PagerAction = "Bookings";
+    ViewBag.PagerRoute = route;
+    @await Html.PartialAsync("_Pager")
+}

@@ -1,0 +1,292 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Section -->
+<div class="hero-section" style="background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(79, 70, 229, 0.9) 100%), url('@Url.Content("~/Image/HallFromOutsideAtNight.png")');">
+
+    <div class="hero-content">
+        <h1 class="hero-title">
+            Find Your Perfect Event Hall
+        </h1>
+        <p class="hero-subtitle">
+            Book stunning venues for weddings, conferences, and celebrations.
+            Trusted by thousands of event organizers nationwide.
+        </p>
+        <div class="hero-cta">
+            <a class="btn btn-light btn-lg me-3" asp-controller="Hall" asp-action="Index">
+                <i class="bi bi-search me-2"></i> Explore Halls
+            </a>
+            @if (!User.Identity.IsAuthenticated || !User.IsInRole("Consumer"))
+            {
+                <a class="btn btn-outline-light btn-lg" asp-controller="Login" asp-action="Index">
+                    <i class="bi bi-building-add me-2"></i> List Your Hall
+                </a>
+            }
+        </div>
+        <div class="hero-features">
+            <div class="hero-feature">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Verified Venues</span>
+            </div>
+            <div class="hero-feature">
+                <i class="bi bi-shield-check"></i>
+                <span>Secure Booking</span>
+            </div>
+            <div class="hero-feature">
+                <i class="bi bi-lightning-fill"></i>
+                <span>Instant Confirmation</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="stats-section animate-on-scroll">
+    <div class="row">
+        <div class="col-md-3 col-6">
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Verified Halls</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-item">
+                <div class="stat-number">10K+</div>
+                <div class="stat-label">Happy Customers</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-item">
+                <div class="stat-number">50+</div>
+                <div class="stat-label">Cities Covered</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-item">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Support Available</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="my-5">
+    <div class="text-center mb-5 animate-on-scroll">
+        <h2 class="display-6 fw-bold mb-3">Why Choose HallBook?</h2>
+        <p class="lead text-muted">Everything you need to make your event unforgettable</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Browse Halls Card -->
+        <div class="col-md-4 animate-on-scroll">
+            <div class="feature-card card">
+                <div class="card-body text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-search-heart text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-3">Discover Amazing Venues</h5>
+                    <p class="card-text text-muted mb-4">
+                        Browse through our curated selection of premium event halls.
+                        Filter by capacity, location, amenities, and price to find your perfect match.
+                    </p>
+                    <a asp-controller="Hall" asp-action="Index" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-right-circle me-2"></i> Browse Halls
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Instantly Card -->
+        <div class="col-md-4 animate-on-scroll" style="animation-delay: 0.1s;">
+            <div class="feature-card card">
+                <div class="card-body text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-calendar-check text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-3">Book in Minutes</h5>
+                    <p class="card-text text-muted mb-4">
+                        Simple and secure booking process. Check real-time availability,
+                        compare prices, and confirm your reservation instantly.
+                    </p>
+                    @if (!User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Login" asp-action="Index" class="btn btn-outline-success">
+                            <i class="bi bi-person-plus me-2"></i> Get Started
+                        </a>
+                    }
+                    else if (User.IsInRole("Customer"))
+                    {
+                        <a asp-controller="Hall" asp-action="Index" class="btn btn-outline-success">
+                            <i class="bi bi-calendar-plus me-2"></i> Book Now
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-outline-success">
+                            <i class="bi bi-list-check me-2"></i> View Bookings
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- List Your Hall Card -->
+        <div class="col-md-4 animate-on-scroll" style="animation-delay: 0.2s;">
+            <div class="feature-card card">
+                <div class="card-body text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-building-add text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-3">List Your Property</h5>
+                    <p class="card-text text-muted mb-4">
+                        Own an event hall? Join our platform and connect with thousands
+                        of customers. Manage bookings and grow your business effortlessly.
+                    </p>
+                    @if (!User.Identity.IsAuthenticated || !User.IsInRole("Consumer"))
+                    {
+                        <a asp-controller="Login" asp-action="Index" class="btn btn-outline-warning">
+                            <i class="bi bi-shop me-2"></i> Become a Partner
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Consumer" asp-action="MyHalls" class="btn btn-outline-warning">
+                            <i class="bi bi-buildings me-2"></i> My Halls
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Popular Categories Section -->
+<div class="my-5 py-5">
+    <div class="text-center mb-5 animate-on-scroll">
+        <h2 class="display-6 fw-bold mb-3">Popular Categories</h2>
+        <p class="lead text-muted">Find the perfect hall for any occasion</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4 animate-on-scroll">
+            <div class="card feature-card position-relative overflow-hidden" style="height: 350px;">
+                <img src="@Url.Content("~/Image/WiddingHall.png")" class="card-img-top" alt="Wedding Halls" style="height: 100%; object-fit: cover;">
+                <div class="position-absolute bottom-0 start-0 end-0 p-4"
+                     style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                    <h5 class="text-white fw-bold mb-2">
+                        <i class="bi bi-heart-fill text-danger me-2"></i>
+                        Wedding Halls
+                    </h5>
+                    <p class="text-white-50 mb-3">Elegant venues for your special day</p>
+                    <a asp-controller="Hall" asp-action="Index" class="btn btn-light btn-sm">
+                        Explore <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 animate-on-scroll" style="animation-delay: 0.1s;">
+            <div class="card feature-card position-relative overflow-hidden" style="height: 350px;">
+                <img src="@Url.Content("~/Image/ClassRoom.png")" class="card-img-top" alt="Conference Halls" style="height: 100%; object-fit: cover;">
+                <div class="position-absolute bottom-0 start-0 end-0 p-4"
+                     style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                    <h5 class="text-white fw-bold mb-2">
+                        <i class="bi bi-briefcase-fill text-primary me-2"></i>
+                        Conference Halls
+                    </h5>
+                    <p class="text-white-50 mb-3">Professional spaces for business events</p>
+                    <a asp-controller="Hall" asp-action="Index" class="btn btn-light btn-sm">
+                        Explore <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 animate-on-scroll" style="animation-delay: 0.2s;">
+            <div class="card feature-card position-relative overflow-hidden" style="height: 350px;">
+                <img src="@Url.Content("~/Image/HallFromOutsideAtNight.png")" class="card-img-top" alt="Banquet Halls" style="height: 100%; object-fit: cover;">
+                <div class="position-absolute bottom-0 start-0 end-0 p-4"
+                     style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                    <h5 class="text-white fw-bold mb-2">
+                        <i class="bi bi-stars text-warning me-2"></i>
+                        Banquet Halls
+                    </h5>
+                    <p class="text-white-50 mb-3">Perfect for celebrations and parties</p>
+                    <a asp-controller="Hall" asp-action="Index" class="btn btn-light btn-sm">
+                        Explore <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="my-5 py-5 animate-on-scroll">
+    <div class="text-center mb-5">
+        <h2 class="display-6 fw-bold mb-3">How It Works</h2>
+        <p class="lead text-muted">Book your perfect venue in 3 easy steps</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4 text-center">
+            <div class="mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center
+                            rounded-circle bg-primary text-white fw-bold"
+                     style="width: 60px; height: 60px; font-size: 1.5rem;">
+                    1
+                </div>
+            </div>
+            <h5 class="fw-bold mb-3">Search & Compare</h5>
+            <p class="text-muted">Browse our extensive collection of halls and compare prices, amenities, and reviews.</p>
+        </div>
+
+        <div class="col-md-4 text-center">
+            <div class="mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center
+                            rounded-circle bg-success text-white fw-bold"
+                     style="width: 60px; height: 60px; font-size: 1.5rem;">
+                    2
+                </div>
+            </div>
+            <h5 class="fw-bold mb-3">Book Instantly</h5>
+            <p class="text-muted">Select your preferred date, review the details, and confirm your booking securely online.</p>
+        </div>
+
+        <div class="col-md-4 text-center">
+            <div class="mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center
+                            rounded-circle bg-warning text-white fw-bold"
+                     style="width: 60px; height: 60px; font-size: 1.5rem;">
+                    3
+                </div>
+            </div>
+            <h5 class="fw-bold mb-3">Enjoy Your Event</h5>
+            <p class="text-muted">Relax and enjoy your event in a beautiful venue. We handle all the booking details for you.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action Section -->
+<div class="my-5 py-5 animate-on-scroll">
+    <div class="card feature-card text-center"
+         style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); border: none;">
+        <div class="card-body py-5">
+            <h2 class="text-white fw-bold mb-3">Ready to Book Your Perfect Hall?</h2>
+            <p class="text-white-50 mb-4 fs-5">Join thousands of satisfied customers who found their ideal venue with us</p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a asp-controller="Hall" asp-action="Index" class="btn btn-light btn-lg">
+                    <i class="bi bi-search me-2"></i> Start Searching
+                </a>
+                @if (!User.Identity.IsAuthenticated)
+                {
+                    <a asp-controller="Login" asp-action="Index" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-person-plus me-2"></i> Create Account
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

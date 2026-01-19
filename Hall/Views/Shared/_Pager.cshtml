@@ -1,0 +1,50 @@
+@using Microsoft.AspNetCore.Routing
+@using System.Collections.Generic
+@{
+    var currentPage = (int)(ViewBag.CurrentPage ?? 1);
+    var pageSize = (int)(ViewBag.PageSize ?? 10);
+    var hasNext = (bool)(ViewBag.HasNext ?? false);
+    var hasPrevious = (bool)(ViewBag.HasPrevious ?? false);
+    var totalCount = (int)(ViewBag.TotalCount ?? 0);
+    var action = (string)(ViewBag.PagerAction ?? ViewContext.RouteData.Values["action"]?.ToString());
+    var controller = (string)(ViewBag.PagerController ?? ViewContext.RouteData.Values["controller"]?.ToString());
+    var routeValues = ViewBag.PagerRoute as RouteValueDictionary ?? new RouteValueDictionary();
+    var route = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+    foreach (var kv in routeValues)
+    {
+        route[kv.Key] = kv.Value?.ToString() ?? string.Empty;
+    }
+}
+
+<nav class="pager">
+    <div>
+        <small>Showing page @currentPage. Total: @totalCount</small>
+    </div>
+    <div class="btn-group" role="group">
+        @if (hasPrevious)
+        {
+            <a class="btn btn-outline-secondary"
+               asp-controller="@controller"
+               asp-action="@action"
+               asp-all-route-data="@route"
+               asp-route-page="@(currentPage - 1)"
+               asp-route-pageSize="@pageSize">
+                <i class="bi bi-chevron-left"></i> Previous
+            </a>
+        }
+        @if (hasNext)
+        {
+            <a class="btn btn-outline-primary"
+               asp-controller="@controller"
+               asp-action="@action"
+               asp-all-route-data="@route"
+               asp-route-page="@(currentPage + 1)"
+               asp-route-pageSize="@pageSize">
+                Next <i class="bi bi-chevron-right"></i>
+            </a>
+        }
+    </div>
+    
+</nav>
+
+

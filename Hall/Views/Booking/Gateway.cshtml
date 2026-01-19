@@ -1,0 +1,76 @@
+@using HallBooking.Models
+@{
+    ViewData["Title"] = "Payment Gateway";
+    var booking = ViewBag.Booking as Booking;
+    decimal amount = ViewBag.Amount ?? 0M;
+    decimal rate = ViewBag.Rate ?? 0M;
+    decimal hours = ViewBag.Hours ?? 0M;
+}
+
+<!-- Back Button -->
+<div class="mb-4 animate-on-scroll">
+    <a asp-action="MyBookings" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-2"></i> Back to My Bookings
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card feature-card border-0 shadow-lg animate-on-scroll">
+            <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <h4 class="mb-0 fw-bold">
+                    <i class="bi bi-credit-card me-2"></i> Payment Gateway
+                </h4>
+                <small class="opacity-75">Secure payment processing</small>
+            </div>
+            <div class="card-body p-4">
+                <!-- Booking Summary -->
+                <div class="card bg-light border-0 mb-4">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-info-circle text-primary me-2"></i>Booking Summary
+                        </h6>
+                        <div class="mb-2">
+                            <small class="text-muted d-block">Hall</small>
+                            <strong>@booking?.Hall?.Name</strong>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted d-block">Period</small>
+                            <strong>@booking?.StartDate.ToString("MMM dd, yyyy HH:mm")</strong>
+                            <i class="bi bi-arrow-right mx-2"></i>
+                            <strong>@booking?.EndDate.ToString("MMM dd, yyyy HH:mm")</strong>
+                        </div>
+                        <hr class="my-3">
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <small class="text-muted d-block">Rate/Hour</small>
+                                <strong>OMR @rate.ToString("F2")</strong>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted d-block">Hours</small>
+                                <strong>@hours.ToString("F2")</strong>
+                            </div>
+                            <div class="col-4">
+                                <small class="text-muted d-block">Total</small>
+                                <strong class="text-success fs-5">OMR @amount.ToString("F2")</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Action -->
+                <div class="text-center">
+                    <form asp-action="GatewayPay" asp-route-id="@booking?.Id" method="post" class="mb-3">
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-lock-fill me-2"></i> Pay Now (Dummy Gateway)
+                        </button>
+                    </form>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-shield-check me-1"></i>
+                        This is a dummy payment gateway for testing purposes
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

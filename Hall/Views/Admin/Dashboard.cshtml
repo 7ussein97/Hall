@@ -1,0 +1,130 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<!-- Page Header -->
+<div class="page-header mb-5 animate-on-scroll">
+    <h1 class="display-5 fw-bold mb-2">
+        <i class="bi bi-speedometer2 text-primary"></i> Admin Dashboard
+    </h1>
+    <p class="lead text-muted">Overview of your platform statistics</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3 animate-on-scroll">
+        <div class="card feature-card border-0 text-white" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 opacity-75">Total Halls</h6>
+                        <h2 class="mb-0 fw-bold">@ViewBag.TotalHalls</h2>
+                    </div>
+                    <i class="bi bi-building" style="font-size: 3.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3 animate-on-scroll" style="animation-delay: 0.1s;">
+        <div class="card feature-card border-0 text-white" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 opacity-75">Active Halls</h6>
+                        <h2 class="mb-0 fw-bold">@ViewBag.ActiveHalls</h2>
+                    </div>
+                    <i class="bi bi-check-circle" style="font-size: 3.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3 animate-on-scroll" style="animation-delay: 0.2s;">
+        <div class="card feature-card border-0 text-white" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 opacity-75">Total Users</h6>
+                        <h2 class="mb-0 fw-bold">@ViewBag.TotalUsers</h2>
+                    </div>
+                    <i class="bi bi-people" style="font-size: 3.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3 animate-on-scroll" style="animation-delay: 0.3s;">
+        <div class="card feature-card border-0 text-white" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 opacity-75">Pending Bookings</h6>
+                        <h2 class="mb-0 fw-bold">@ViewBag.PendingBookings</h2>
+                    </div>
+                    <i class="bi bi-clock" style="font-size: 3.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-md-6 animate-on-scroll">
+        <div class="card feature-card border-0">
+            <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-lightning-charge me-2"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-grid gap-2">
+                    <a asp-action="ManageHalls" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-building me-2"></i> Manage Halls
+                    </a>
+                    <a asp-action="ManageUsers" class="btn btn-outline-info btn-lg">
+                        <i class="bi bi-people me-2"></i> Manage Users
+                    </a>
+                    <a asp-action="AllBookings" class="btn btn-outline-success btn-lg">
+                        <i class="bi bi-calendar-check me-2"></i> View All Bookings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Details -->
+    <div class="col-md-6 animate-on-scroll" style="animation-delay: 0.1s;">
+        <div class="card feature-card border-0">
+            <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-graph-up me-2"></i> Detailed Statistics
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3 p-3 bg-light rounded">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-calendar-check text-primary me-2"></i>Total Bookings
+                        </span>
+                        <strong class="fs-5">@ViewBag.TotalBookings</strong>
+                    </div>
+                </div>
+                <div class="mb-3 p-3 bg-light rounded">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-check-circle text-success me-2"></i>Active Halls
+                        </span>
+                        <strong class="fs-5">@ViewBag.ActiveHalls / @ViewBag.TotalHalls</strong>
+                    </div>
+                </div>
+                <div class="p-3 bg-light rounded">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">
+                            <i class="bi bi-people text-info me-2"></i>Total Users
+                        </span>
+                        <strong class="fs-5">@ViewBag.TotalUsers</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,187 @@
+@model Booking
+@using HallBooking.Models
+@{
+    ViewData["Title"] = "Book Hall";
+    var hall = ViewBag.Hall as Hall;
+    var futureBookings = ViewBag.FutureBookings as List<Booking> ?? new List<Booking>();
+}
+
+<!-- Back Button -->
+<div class="mb-4 animate-on-scroll">
+    <a asp-controller="Hall" asp-action="Details" asp-route-id="@hall?.Id" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-2"></i> Back to Hall Details
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <!-- Hall Info Card -->
+        @if (hall != null)
+        {
+            <div class="card feature-card border-0 mb-4 animate-on-scroll">
+                <div class="card-header text-white p-3" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-building me-2"></i> @hall.Name
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-geo-alt-fill text-danger fs-4 me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Location</small>
+                                    <strong>@hall.Location</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-people-fill text-primary fs-4 me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Capacity</small>
+                                    <strong>@hall.Capacity People</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-cash-coin text-success fs-4 me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Price</small>
+                                    <strong>OMR @hall.PricePerHour.ToString("F2")/hour</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Future Bookings Section -->
+        @if (futureBookings.Any())
+        {
+            <div class="card feature-card border-0 mb-4 animate-on-scroll" style="border-left: 4px solid #f59e0b !important;">
+                <div class="card-header text-dark p-3" style="background: #fef3c7;">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-calendar-x text-warning me-2"></i> Future Bookings (Already Reserved)
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Please check the dates below to avoid conflicts. These time slots are already booked:
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead style="background: #f8f9fa;">
+                                <tr>
+                                    <th><i class="bi bi-calendar-event me-2"></i>Start Date & Time</th>
+                                    <th><i class="bi bi-calendar-x me-2"></i>End Date & Time</th>
+                                    <th><i class="bi bi-clock me-2"></i>Duration</th>
+                                    <th><i class="bi bi-info-circle me-2"></i>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var booking in futureBookings)
+                                {
+                                    var duration = booking.EndDate - booking.StartDate;
+                                    var hours = duration.Hours;
+                                    var days = duration.Days;
+                                    string durationText;
+                                    if (days > 0)
+                                    {
+                                        durationText = $"{days} day(s)";
+                                        if (hours > 0)
+                                        {
+                                            durationText += $", {hours} hour(s)";
+                                        }
+                                    }
+                                    else if (hours > 0)
+                                    {
+                                        durationText = $"{hours} hour(s)";
+                                    }
+                                    else
+                                    {
+                                        durationText = $"{duration.Minutes} minute(s)";
+                                    }
+                                    <tr>
+                                        <td>@booking.StartDate.ToString("MMM dd, yyyy HH:mm")</td>
+                                        <td>@booking.EndDate.ToString("MMM dd, yyyy HH:mm")</td>
+                                        <td>@durationText</td>
+                                        <td>
+                                            @if (booking.Status == BookingStatus.Confirmed)
+                                            {
+                                                <span class="badge bg-success">Confirmed</span>
+                                            }
+                                            else if (booking.Status == BookingStatus.Pending)
+                                            {
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success mb-4 animate-on-scroll">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <strong>Good news!</strong> There are no future bookings for this hall. All dates are available.
+            </div>
+        }
+
+        <!-- Booking Form -->
+        <div class="card feature-card border-0 shadow-lg animate-on-scroll">
+            <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                <h4 class="mb-0 fw-bold">
+                    <i class="bi bi-calendar-plus me-2"></i> Select Your Booking Dates
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <input type="hidden" asp-for="HallId" value="@hall?.Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="StartDate" class="form-label fw-semibold">
+                            <i class="bi bi-calendar-event me-2 text-primary"></i>Start Date & Time
+                        </label>
+                        <input type="datetime-local" asp-for="StartDate" class="form-control form-control-lg" required />
+                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                        <small class="form-text text-muted mt-1">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Please select a date that doesn't conflict with the bookings above.
+                        </small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="EndDate" class="form-label fw-semibold">
+                            <i class="bi bi-calendar-x me-2 text-danger"></i>End Date & Time
+                        </label>
+                        <input type="datetime-local" asp-for="EndDate" class="form-control form-control-lg" required />
+                        <span asp-validation-for="EndDate" class="text-danger"></span>
+                        <small class="form-text text-muted mt-1">
+                            <i class="bi bi-info-circle me-1"></i>
+                            End date must be after the start date.
+                        </small>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle me-2"></i> Submit Booking Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

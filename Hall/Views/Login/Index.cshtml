@@ -1,0 +1,121 @@
+@model UserDto
+@{
+    ViewData["Title"] = "Login / Register";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card feature-card border-0 shadow-lg animate-on-scroll">
+            <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                <h3 class="mb-0 fw-bold">
+                    <i class="bi bi-person-circle me-2"></i> Account Access
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <ul class="nav nav-pills nav-fill mb-4" id="pills-tab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-semibold" id="login-tab" data-bs-toggle="pill" data-bs-target="#login" type="button" role="tab">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Login
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold" id="register-tab" data-bs-toggle="pill" data-bs-target="#register" type="button" role="tab">
+                            <i class="bi bi-person-plus me-2"></i> Register
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="pills-tabContent">
+                    <!-- Login Form -->
+                    <div class="tab-pane fade show active" id="login" role="tabpanel">
+                        <form asp-action="SignIn" method="post" class="needs-validation" novalidate>
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label fw-semibold">
+                                    <i class="bi bi-envelope me-2"></i>Email Address
+                                </label>
+                                <input type="email" asp-for="Email" class="form-control form-control-lg" required />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                            <div class="mb-4">
+                                <label asp-for="Password" class="form-label fw-semibold">
+                                    <i class="bi bi-lock me-2"></i>Password
+                                </label>
+                                <input type="password" asp-for="Password" class="form-control form-control-lg" required />
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Register Form -->
+                    <div class="tab-pane fade" id="register" role="tabpanel">
+                        <form asp-action="SignUp" method="post" class="needs-validation" novalidate>
+                            <div class="mb-3">
+                                <label asp-for="CivilNumber" class="form-label fw-semibold">
+                                    <i class="bi bi-card-text me-2"></i>Civil Number
+                                </label>
+                                <input type="number" asp-for="CivilNumber" class="form-control form-control-lg" required />
+                                <span asp-validation-for="CivilNumber" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label fw-semibold">
+                                    <i class="bi bi-person me-2"></i>Full Name
+                                </label>
+                                <input type="text" asp-for="Name" class="form-control form-control-lg" required />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label fw-semibold">
+                                    <i class="bi bi-envelope me-2"></i>Email Address
+                                </label>
+                                <input type="email" asp-for="Email" class="form-control form-control-lg" required />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label fw-semibold">
+                                    <i class="bi bi-lock me-2"></i>Password
+                                </label>
+                                <input type="password" asp-for="Password" class="form-control form-control-lg" required />
+                                <small class="form-text text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Must contain: uppercase, lowercase, number, and special character (min 8 characters)
+                                </small>
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold d-block">
+                                    <i class="bi bi-person-badge me-2"></i>Register as
+                                </label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" asp-for="Role" id="roleCustomer" value="Customer" checked>
+                                    <label class="form-check-label" for="roleCustomer">
+                                        <i class="bi bi-person-check me-1"></i>Customer
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" asp-for="Role" id="roleConsumer" value="Consumer">
+                                    <label class="form-check-label" for="roleConsumer">
+                                        <i class="bi bi-building me-1"></i>Consumer
+                                    </label>
+                                </div>
+                                <span asp-validation-for="Role" class="text-danger"></span>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-person-plus me-2"></i> Create Account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

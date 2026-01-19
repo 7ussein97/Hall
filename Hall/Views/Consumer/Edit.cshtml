@@ -1,0 +1,157 @@
+@model Hall
+@{
+    ViewData["Title"] = "Edit Hall";
+}
+
+<!-- Page Header -->
+<div class="mb-4 animate-on-scroll">
+    <h1 class="display-5 fw-bold mb-2">
+        <i class="bi bi-pencil text-primary"></i> Edit Hall: @Model.Name
+    </h1>
+    <p class="lead text-muted">Update your venue information</p>
+    <a asp-action="MyHalls" class="btn btn-outline-secondary mt-2">
+        <i class="bi bi-arrow-left me-2"></i> Back to My Halls
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card feature-card border-0 shadow-lg animate-on-scroll">
+            <div class="card-header text-white p-4" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                <h4 class="mb-0 fw-bold">
+                    <i class="bi bi-building-gear me-2"></i> Update Hall Information
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-8">
+                        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="OwnerId" />
+                            <input type="hidden" asp-for="CreatedAt" />
+                            <input type="hidden" asp-for="IsActive" />
+                            
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                            
+                            <div class="mb-4">
+                                <label asp-for="Name" class="form-label fw-semibold">
+                                    <i class="bi bi-building me-2 text-primary"></i>Hall Name <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Name" class="form-control form-control-lg" required />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Description" class="form-label fw-semibold">
+                                    <i class="bi bi-text-paragraph me-2 text-primary"></i>Description
+                                </label>
+                                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label asp-for="Location" class="form-label fw-semibold">
+                                        <i class="bi bi-geo-alt me-2 text-danger"></i>Location <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Location" class="form-control form-control-lg" required />
+                                    <span asp-validation-for="Location" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Capacity" class="form-label fw-semibold">
+                                        <i class="bi bi-people me-2 text-primary"></i>Capacity <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" asp-for="Capacity" class="form-control form-control-lg" min="1" required />
+                                    <span asp-validation-for="Capacity" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="GoogleMapsUrl" class="form-label fw-semibold">
+                                    <i class="bi bi-map me-2 text-success"></i>Google Maps Link <span class="text-muted">(Optional)</span>
+                                </label>
+                                <input asp-for="GoogleMapsUrl" class="form-control form-control-lg" type="url" placeholder="https://maps.app.goo.gl/..." />
+                                <span asp-validation-for="GoogleMapsUrl" class="text-danger"></span>
+                                <small class="form-text text-muted mt-2">
+                                    <i class="bi bi-info-circle me-1"></i> 
+                                    <strong>Just paste your Google Maps share link!</strong> The system will automatically convert it to display in the map.<br>
+                                    <strong>Examples:</strong><br>
+                                    • <code>https://maps.app.goo.gl/Uk7eGWUGpXSRAJze8</code> (share link)<br>
+                                    • <code>https://www.google.com/maps?q=Location</code> (direct link)<br>
+                                    • <code>https://www.google.com/maps/embed?pb=...</code> (embed URL - also works)<br>
+                                    <strong>How to get a link:</strong> Open Google Maps → Find your location → Click <strong>"Share"</strong> → Copy any link format
+                                </small>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="PricePerHour" class="form-label fw-semibold">
+                                    <i class="bi bi-cash-coin me-2 text-success"></i>Price Per Hour <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">OMR</span>
+                                    <input type="number" asp-for="PricePerHour" class="form-control" step="0.01" min="0" required />
+                                </div>
+                                <span asp-validation-for="PricePerHour" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-images me-2 text-primary"></i>Add New Images
+                                </label>
+                                <input type="file" name="newImages" class="form-control form-control-lg" multiple accept="image/*" />
+                                <small class="form-text text-muted mt-1">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Select additional images to upload
+                                </small>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-circle me-2"></i> Update Hall
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card feature-card border-0 bg-light">
+                            <div class="card-body">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="bi bi-images text-primary me-2"></i>Current Images
+                                </h5>
+                                @if (Model.HallImages != null && Model.HallImages.Any())
+                                {
+                                    <div class="row g-2">
+                                        @foreach (var image in Model.HallImages)
+                                        {
+                                            <div class="col-6">
+                                                <div class="position-relative">
+                                                    <img src="@Url.Content("~/" + image.ImagePath)" 
+                                                         class="img-thumbnail w-100" 
+                                                         style="height: 100px; object-fit: cover; border-radius: 12px;" 
+                                                         alt="Hall Image">
+                                                    <form asp-action="DeleteImage" asp-route-id="@image.Id" method="post" class="position-absolute top-0 end-0 m-1">
+                                                        <button type="submit" class="btn btn-danger btn-sm rounded-circle" onclick="return confirm('Delete this image?');" title="Delete">
+                                                            <i class="bi bi-x"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted mb-0">No images uploaded yet.</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

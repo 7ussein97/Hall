@@ -1,0 +1,124 @@
+@model IEnumerable<Hall>
+@{
+    ViewData["Title"] = "Manage Halls";
+}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-5 animate-on-scroll">
+    <div>
+        <h1 class="display-5 fw-bold mb-2">
+            <i class="bi bi-building-gear text-primary"></i> Manage Halls
+        </h1>
+        <p class="lead text-muted">Manage all venue listings</p>
+    </div>
+    <a asp-action="Dashboard" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i> Back to Dashboard
+    </a>
+</div>
+
+<!-- Search Form -->
+<div class="card feature-card border-0 mb-4 animate-on-scroll">
+    <div class="card-body p-4">
+        <form method="get" asp-action="ManageHalls" class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-search me-2"></i>Search by Name
+                </label>
+                <input type="text" name="searchName" class="form-control form-control-lg" value="@ViewBag.SearchName" placeholder="Enter hall name...">
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-geo-alt me-2"></i>Search by Location
+                </label>
+                <input type="text" name="searchLocation" class="form-control form-control-lg" value="@ViewBag.SearchLocation" placeholder="Enter location...">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-search me-2"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="card feature-card border-0 text-center py-5 animate-on-scroll">
+        <div class="card-body">
+            <div class="mb-4">
+                <i class="bi bi-inbox" style="font-size: 5rem; color: #cbd5e1;"></i>
+            </div>
+            <h3 class="text-muted mb-3">No Halls Found</h3>
+            <p class="text-muted">Try adjusting your search criteria.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card feature-card border-0 animate-on-scroll">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white;">
+                        <tr>
+                            <th><i class="bi bi-building me-2"></i>Name</th>
+                            <th><i class="bi bi-geo-alt me-2"></i>Location</th>
+                            <th><i class="bi bi-person me-2"></i>Owner</th>
+                            <th><i class="bi bi-cash-coin me-2"></i>Price/Hour</th>
+                            <th><i class="bi bi-people me-2"></i>Capacity</th>
+                            <th><i class="bi bi-info-circle me-2"></i>Status</th>
+                            <th><i class="bi bi-calendar-check me-2"></i>Bookings</th>
+                            <th><i class="bi bi-gear me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hall in Model)
+                        {
+                            <tr>
+                                <td><strong>@hall.Name</strong></td>
+                                <td>@hall.Location</td>
+                                <td>@hall.Owner?.Name</td>
+                                <td>OMR <strong>@hall.PricePerHour.ToString("F2")</strong></td>
+                                <td>@hall.Capacity</td>
+                                <td>
+                                    @if (hall.IsActive)
+                                    {
+                                        <span class="badge bg-success px-3 py-2">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary px-3 py-2">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (hall.Bookings != null)
+                                    {
+                                        <span class="badge bg-info px-3 py-2">@hall.Bookings.Count</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary px-3 py-2">0</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <form asp-action="ToggleHallStatus" asp-route-id="@hall.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-@(hall.IsActive ? "warning" : "success") btn-sm" title="@(hall.IsActive ? "Deactivate" : "Activate")">
+                                                <i class="bi bi-@(hall.IsActive ? "x-circle" : "check-circle")"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-action="RejectHall" asp-route-id="@hall.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to reject and delete this hall?');" title="Reject & Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
